@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>2.5D 占用真值 · Ground Truth</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #151A20; }
+  body {
+    width: 1280px; height: 720px; overflow: hidden;
+    font-family: "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #D9E2EC;
+  }
+  .page { width: 1280px; height: 720px; padding: 30px 36px 26px; position: relative; }
+
+  /* ---------- header ---------- */
+  .topbar { display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-size: 11px; letter-spacing: 2.5px; color: #76838F; font-weight: 500; }
+  .brand b { color: #D9E2EC; font-weight: 700; }
+  .case-chip {
+    font-size: 10.5px; letter-spacing: 1.5px; color: #7CC0FF; font-weight: 700;
+    border: 1px solid #2B527A; background: #122A44; border-radius: 999px; padding: 4px 14px;
+  }
+  .titleblock { margin-top: 10px; display: flex; align-items: baseline; gap: 16px; }
+  .title-cn { font-size: 27px; font-weight: 800; letter-spacing: 0.5px; color: #EAF0F6; }
+  .title-en { font-size: 12px; color: #76838F; letter-spacing: 0.6px; font-weight: 500; }
+
+  .hero {
+    margin-top: 10px; background: #1E2530; border: 1px solid #2E3945; border-left: 3px solid #2F81F7;
+    border-radius: 8px; padding: 8px 16px; font-size: 13.5px; font-weight: 600; color: #D9E2EC; line-height: 1.55;
+  }
+
+  /* ---------- layout ---------- */
+  .body { display: flex; gap: 22px; margin-top: 10px; }
+  .left { width: 280px; flex: none; display: flex; flex-direction: column; gap: 10px; }
+  .right { flex: 1; display: flex; flex-direction: column; }
+
+  .card { background: #1E2530; border: 1px solid #2E3945; border-radius: 10px; padding: 11px 13px; }
+  .card h3 {
+    margin: 0 0 7px; font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #5CB3FF;
+    display: flex; align-items: baseline; gap: 7px;
+  }
+  .card h3 .en { font-size: 9px; color: #5E6B7A; font-weight: 600; letter-spacing: 1.2px; }
+  .card h3::before { content: ""; width: 7px; height: 7px; background: #2F81F7; border-radius: 2px; flex: none; align-self: center; }
+  .card p { margin: 0; font-size: 11px; line-height: 1.55; color: #B7C2CE; text-align: justify; }
+  .tbd {
+    display: inline-block; margin-top: 7px; font-size: 9.5px; font-weight: 700; color: #E8CE8E;
+    background: #332A12; border: 1px dashed #A8842B; border-radius: 5px; padding: 2px 8px; letter-spacing: 0.5px;
+  }
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 800; color: #E8CE8E;
+    background: #332A12; border: 1px solid #6B5416; border-radius: 999px; padding: 3px 11px; letter-spacing: 1px; margin-bottom: 7px;
+  }
+  .status-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #D9A83F; }
+
+  .flow-card { padding: 8px 10px 4px; }
+  .flow-caption { text-align: right; font-size: 9px; color: #5E6B7A; letter-spacing: 1px; padding: 1px 4px 2px; }
+
+  /* ---------- diagnostics ---------- */
+  .diag-row { display: flex; gap: 12px; margin-top: 8px; flex: 1; }
+  .diag { flex: 1; background: #1E2530; border: 1px solid #2E3945; border-radius: 10px; padding: 9px 11px; }
+  .diag h4 { margin: 0 0 4px; font-size: 11.5px; font-weight: 800; color: #D9E2EC; }
+  .diag h4 .en { font-size: 8.5px; color: #5E6B7A; font-weight: 600; margin-left: 5px; letter-spacing: 0.4px; }
+  .diag p { margin: 5px 0 0; font-size: 10px; line-height: 1.55; color: #A9B5C1; text-align: justify; }
+
+  svg text { font-family: "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", sans-serif; }
+  .flow-svg { display: block; width: 89%; height: auto; margin: 0 auto; }
+</style>
+<style>
+.le{display:none}
+body.en .lz{display:none}
+body.en .le{display:inline}
+body.en .title-en{display:none}
+#langbtn{position:fixed;right:16px;bottom:14px;z-index:99;background:#122A44;border:1px solid #2B527A;color:#7CC0FF;font-weight:700;font-size:11px;border-radius:999px;padding:5px 14px;cursor:pointer;letter-spacing:1px}
+body.en .card p,body.en .blt,body.en .dtext,body.en .capnote,body.en .crow p{font-size:10px;line-height:1.5}
+body.en .diag p{font-size:9.5px;line-height:1.45}
+body.en .hero{font-size:12.5px}
+</style></head>
+<body>
+<div class="page">
+
+  <div class="topbar">
+    <div class="brand"><b>汤子悦 TANG ZIYUE</b>&nbsp;&nbsp;·&nbsp;&nbsp;作品集 PORTFOLIO&nbsp;&nbsp;·&nbsp;&nbsp;<span style="color:#4A5560">02 / 09</span></div>
+    <div class="case-chip"><span class="lz">工作经历 01 · 黑芝麻智能&nbsp;&nbsp;WORK · BLACK SESAME</span><span class="le">WORK EXPERIENCE 01 · BLACK SESAME</span></div>
+  </div>
+
+  <div class="titleblock">
+    <span class="lz"><div class="title-cn">2.5D 占用真值方案</div></span><span class="le"><div class="title-cn"><span class="lz">2.5D 占用真值方案</span><span class="le">2.5D Occupancy Ground Truth</span></div></span>
+    <div class="title-en">2.5D Occupancy Ground-Truth Generation</div>
+    <div style="margin-left:auto;font-size:10.5px;color:#76838F;font-weight:600;letter-spacing:0.5px;white-space:nowrap"><span class="lz">2026.02 - 2026.12 · 黑芝麻智能 · 新加坡</span><span class="le">2026.02 - 2026.12 · Black Sesame · Singapore</span></div>
+  </div>
+
+  <div class="hero">
+    <span class="lz">参与提出并实现基于激光雷达射线投射、体素时序投票与高质量地面参考的 2.5D 占用真值方案，并开发真值可视化工具定位真值缺陷。</span><span class="le">Co-proposed and implemented a 2.5D occupancy ground-truth scheme based on LiDAR ray casting, temporal voxel voting and a high-quality ground reference, and built GT visualization tools to locate GT defects.</span>
+  </div>
+
+  <div class="body">
+    <!-- ============ LEFT COLUMN ============ -->
+    <div class="left" style="display:flex;flex-direction:column">
+      <div class="card">
+        <h3><span class="lz">背景问题 </span><span class="en lz">BACKGROUND</span><span class="le">BACKGROUND</span></h3>
+        <p><span class="lz">旧版占用真值的生产质量存在突出问题：地面拟合易受高架隔音墙、护栏、灌木及高架上下坡等环境干扰，产生大斜率、大厚度或悬空高度错误的地面；雨天数据几乎无去噪效果，移动目标携带大量拖尾噪声；激光雷达去畸变残留导致动态物体重影——直接影响相机 ray casting 的可见性判断与真值可信度。</span><span class="le">The legacy occupancy GT had serious production-quality issues: ground fitting was easily disturbed by noise walls, guardrails, bushes and viaduct slopes, producing surfaces with large slope, excessive thickness or wrong overhang height; rain data had almost no denoising effect, with moving objects carrying heavy trailing noise; LiDAR de-skew residuals caused motion ghosts — directly degrading camera ray-casting visibility checks and GT credibility.</span></p>
+      </div>
+
+      <div class="card">
+        <h3><span class="lz">我的角色 </span><span class="en lz">MY ROLE</span><span class="le">MY ROLE</span></h3>
+        <p><span class="lz">率先针对旧版真值搭建在线可视化工具链，汇总可视化发现的问题与错误；结合真值生成流程定位成因并提出解决方向——率先提出调用现有高质量稠密地面点云生成参考地面（reference ground）的方案。与同事持续 brainstorm、对齐方案，并使用 Rerun 为新版 occ 真值开发可视化工具链；最终负责整合全部新开发代码模块，通过回放此前定位的 bad case（雨天噪点、地面拟合错误、动态物体重影等）完成效果验证。</span><span class="le">Built an online visualization toolchain for the legacy GT and aggregated the issues found; traced causes through the GT generation pipeline and proposed solutions — first to propose generating a reference ground from the existing high-quality dense ground point cloud. Continuously brainstormed and aligned the design with colleagues, and developed the visualization toolchain for the new occupancy GT with Rerun; finally integrated all newly developed code modules and validated results by replaying previously identified bad cases (rain noise, ground-fitting errors, motion ghosts).</span></p>
+      </div>
+
+      <div class="card" style="flex:1">
+        <h3><span class="lz">当前状态 </span><span class="en lz">STATUS</span><span class="le">STATUS</span></h3>
+        <span class="lz"><div class="status-badge">已交付 · DELIVERED</div></span><span class="le"><div class="status-badge"><span class="lz">已交付 · DELIVERED</span><span class="le">DELIVERED</span></div></span>
+        <p><span class="lz">方案已交付给数据中心，等待对方的生产与质量评估。当前质量评估方式：将新版真值与上一版本进行可视化比较，新版整体效果更好。</span><span class="le">Delivered to the data center for production and quality evaluation. Current quality assessment: visual comparison between the new GT and the previous version — the new one is better overall.</span></p>
+        
+      </div>
+    </div>
+
+    <!-- ============ RIGHT COLUMN ============ -->
+    <div class="right" style="display:flex;flex-direction:column">
+      <div class="card flow-card">
+        <h3><span class="lz">占用真值生成流程 </span><span class="en lz">OCCUPANCY GT WORKFLOW</span><span class="le">OCCUPANCY GT WORKFLOW</span></h3>
+        <svg class="flow-svg" viewBox="0 0 1140 400" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#6B7D90"/>
+            </marker>
+          </defs>
+
+          <!-- ======== lane backgrounds ======== -->
+          <rect x="140" y="72" width="592" height="68" rx="10" fill="#16283C"/>
+          <rect x="140" y="162" width="568" height="68" rx="10" fill="#142E23"/>
+          <rect x="140" y="250" width="304" height="68" rx="10" fill="#2E240E"/>
+
+          <!-- lane chips -->
+          <rect x="146" y="64" width="104" height="16" rx="8" fill="#2E6DA6"/>
+          <text x="198" y="75.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">静态场景 Static scene</text>
+          <rect x="146" y="154" width="118" height="16" rx="8" fill="#2E8B62"/>
+          <text x="205" y="165.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">动态目标 Dynamic objects</text>
+          <rect x="146" y="242" width="122" height="16" rx="8" fill="#C99A2E"/>
+          <text x="207" y="253.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1F1804">地面参考 Ground reference</text>
+
+          <!-- ======== edges ======== -->
+          <g fill="none" stroke="#6B7D90" stroke-width="1.4">
+            <path d="M58,80 V34 H150" marker-end="url(#arr)"/>
+            <path d="M108,106 H150" marker-end="url(#arr)"/>
+            <path d="M58,136 V196 H150" marker-end="url(#arr)"/>
+            <path d="M265,34 H584 V80" marker-end="url(#arr)"/>
+            <path d="M234,106 H248" marker-end="url(#arr)"/>
+            <path d="M332,106 H346" marker-end="url(#arr)"/>
+            <path d="M430,106 H444" marker-end="url(#arr)"/>
+            <path d="M528,106 H542" marker-end="url(#arr)"/>
+            <path d="M626,106 H640" marker-end="url(#arr)"/>
+            <path d="M724,106 H760" marker-end="url(#arr)"/>
+            <path d="M268,196 H292" marker-end="url(#arr)"/>
+            <path d="M410,196 H434" marker-end="url(#arr)"/>
+            <path d="M552,196 H576" marker-end="url(#arr)"/>
+            <path d="M694,196 H727 V118 H760" marker-end="url(#arr)"/>
+            <path d="M820,132 V258" marker-end="url(#arr)"/>
+            <path d="M275,284 H305" marker-end="url(#arr)"/>
+            <path d="M430,284 H760" marker-end="url(#arr)"/>
+            <path d="M870,284 H900" marker-end="url(#arr)"/>
+            <path d="M1000,284 H1024" marker-end="url(#arr)"/>
+            <path d="M1060,310 V326 H869 V348" marker-end="url(#arr)"/>
+            <path d="M1079,310 V330 H977 V348" marker-end="url(#arr)"/>
+            <path d="M1098,310 V334 H1085 V348" marker-end="url(#arr)"/>
+          </g>
+
+          <!-- ======== nodes ======== -->
+          <!-- A -->
+          <rect x="8" y="80" width="100" height="56" rx="8" fill="#232C38" stroke="#5E6E7E" stroke-width="1.3"/>
+          <text x="58" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#DFE7EE" class="lz">多帧原始点云</text><text x="58" y="102" text-anchor="middle" font-size="8.5" font-weight="700" fill="#DFE7EE" class="le" class="lz">LiDAR point clouds</text>
+          <text x="58" y="114" text-anchor="middle" font-size="6.8" fill="#7E8C9A" class="lz">Multi-frame</text>
+          <text x="58" y="124" text-anchor="middle" font-size="6.8" fill="#7E8C9A" class="lz">LiDAR point clouds</text>
+          <!-- B -->
+          <rect x="150" y="8" width="115" height="52" rx="8" fill="#232C38" stroke="#5E6E7E" stroke-width="1.3"/>
+          <text x="207.5" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#DFE7EE" class="lz">LiDAR 射线投射</text><text x="207.5" y="30" text-anchor="middle" font-size="9" font-weight="700" fill="#DFE7EE" class="le" class="lz">LiDAR ray casting</text>
+          <text x="207.5" y="44" text-anchor="middle" font-size="7.5" fill="#7E8C9A" class="lz">LiDAR ray casting</text>
+
+          <!-- static lane -->
+          <g>
+            <rect x="150" y="80" width="84" height="52" rx="7" fill="#232C38" stroke="#3E7DBA" stroke-width="1.3"/>
+            <text x="192" y="101" text-anchor="middle" font-size="11" font-weight="700" fill="#DFE7EE" class="lz">静态点分离</text><text x="192" y="101" text-anchor="middle" font-size="9" font-weight="700" fill="#DFE7EE" class="le" class="lz">Static points</text>
+            <text x="192" y="115" text-anchor="middle" font-size="7" fill="#7E8C9A" class="lz">Static points</text>
+            <rect x="248" y="80" width="84" height="52" rx="7" fill="#232C38" stroke="#3E7DBA" stroke-width="1.3"/>
+            <text x="290" y="101" text-anchor="middle" font-size="11" font-weight="700" fill="#DFE7EE" class="lz">去除地面</text><text x="290" y="101" text-anchor="middle" font-size="9" font-weight="700" fill="#DFE7EE" class="le" class="lz">Ground removal</text>
+            <text x="290" y="115" text-anchor="middle" font-size="7" fill="#7E8C9A" class="lz">Ground removal</text>
+            <rect x="346" y="80" width="84" height="52" rx="7" fill="#232C38" stroke="#3E7DBA" stroke-width="1.3"/>
+            <text x="388" y="101" text-anchor="middle" font-size="11" font-weight="700" fill="#DFE7EE" class="lz">多帧聚合</text><text x="388" y="101" text-anchor="middle" font-size="9" font-weight="700" fill="#DFE7EE" class="le" class="lz">Aggregation</text>
+            <text x="388" y="115" text-anchor="middle" font-size="7" fill="#7E8C9A" class="lz">Aggregation</text>
+            <rect x="444" y="80" width="84" height="52" rx="7" fill="#232C38" stroke="#3E7DBA" stroke-width="1.3"/>
+            <text x="486" y="101" text-anchor="middle" font-size="11" font-weight="700" fill="#DFE7EE" class="lz">体素化</text><text x="486" y="101" text-anchor="middle" font-size="9" font-weight="700" fill="#DFE7EE" class="le" class="lz">Voxelization</text>
+            <text x="486" y="115" text-anchor="middle" font-size="7" fill="#7E8C9A" class="lz">Voxelization</text>
+            <rect x="542" y="80" width="84" height="52" rx="7" fill="#232C38" stroke="#3E7DBA" stroke-width="1.3"/>
+            <text x="584" y="101" text-anchor="middle" font-size="11" font-weight="700" fill="#DFE7EE" class="lz">静态场景去噪</text><text x="584" y="101" text-anchor="middle" font-size="9" font-weight="700" fill="#DFE7EE" class="le">Static denoise</text>
+            <text x="584" y="115" text-anchor="middle" font-size="7" fill="#7E8C9A" class="lz">Noise removal</text>
+            <rect x="640" y="80" width="84" height="52" rx="7" fill="#232C38" stroke="#3E7DBA" stroke-width="1.3"/>
+            <text x="682" y="101" text-anchor="middle" font-size="11" font-weight="700" fill="#DFE7EE" class="lz">去噪与补洞</text><text x="682" y="101" text-anchor="middle" font-size="8.5" font-weight="700" fill="#DFE7EE" class="le">Denoise & fill</text>
+            <text x="682" y="115" text-anchor="middle" font-size="6.5" fill="#7E8C9A" class="lz">Denoise and fill holes</text>
+          </g>
+
+          <!-- dynamic lane -->
+          <g>
+            <rect x="150" y="170" width="118" height="52" rx="7" fill="#232C38" stroke="#3FA374" stroke-width="1.3"/>
+            <text x="209" y="191" text-anchor="middle" font-size="11" font-weight="700" fill="#DFE7EE" class="lz">动态点分离</text><text x="209" y="191" text-anchor="middle" font-size="9" font-weight="700" fill="#DFE7EE" class="le" class="lz">Dynamic points</text>
+            <text x="209" y="205" text-anchor="middle" font-size="7.5" fill="#7E8C9A" class="lz">Dynamic points</text>
+            <rect x="292" y="170" width="118" height="52" rx="7" fill="#232C38" stroke="#3FA374" stroke-width="1.3"/>
+            <text x="351" y="191" text-anchor="middle" font-size="11" font-weight="700" fill="#DFE7EE" class="lz">目标点聚合</text><text x="351" y="191" text-anchor="middle" font-size="8.5" font-weight="700" fill="#DFE7EE" class="le" class="lz">Object aggregation</text>
+            <text x="351" y="205" text-anchor="middle" font-size="7.5" fill="#7E8C9A" class="lz">Object aggregation</text>
+            <rect x="434" y="170" width="118" height="52" rx="7" fill="#232C38" stroke="#3FA374" stroke-width="1.3"/>
+            <text x="493" y="191" text-anchor="middle" font-size="11" font-weight="700" fill="#DFE7EE" class="lz">体素化</text><text x="493" y="191" text-anchor="middle" font-size="9" font-weight="700" fill="#DFE7EE" class="le" class="lz">Voxelization</text>
+            <text x="493" y="205" text-anchor="middle" font-size="7.5" fill="#7E8C9A" class="lz">Voxelization</text>
+            <rect x="576" y="170" width="118" height="52" rx="7" fill="#232C38" stroke="#3FA374" stroke-width="1.3"/>
+            <text x="635" y="191" text-anchor="middle" font-size="11" font-weight="700" fill="#DFE7EE" class="lz">去噪与补洞</text><text x="635" y="191" text-anchor="middle" font-size="8.5" font-weight="700" fill="#DFE7EE" class="le">Denoise & fill</text>
+            <text x="635" y="205" text-anchor="middle" font-size="7.5" fill="#7E8C9A" class="lz">Denoise and fill holes</text>
+          </g>
+
+          <!-- ground lane -->
+          <g>
+            <rect x="150" y="258" width="125" height="52" rx="7" fill="#232C38" stroke="#C99A2E" stroke-width="1.3"/>
+            <text x="212.5" y="278" text-anchor="middle" font-size="11" font-weight="700" fill="#DFE7EE" class="lz">高质量路面参考</text><text x="212.5" y="278" text-anchor="middle" font-size="8.5" font-weight="700" fill="#DFE7EE" class="le">Ground reference</text>
+            <text x="212.5" y="290" text-anchor="middle" font-size="7" fill="#7E8C9A" class="lz">High-quality</text>
+            <text x="212.5" y="300" text-anchor="middle" font-size="7" fill="#7E8C9A" class="lz">ground reference</text>
+            <rect x="305" y="258" width="125" height="52" rx="7" fill="#232C38" stroke="#C99A2E" stroke-width="1.3"/>
+            <text x="367.5" y="279" text-anchor="middle" font-size="11" font-weight="700" fill="#DFE7EE" class="lz">地面体素</text><text x="367.5" y="279" text-anchor="middle" font-size="9" font-weight="700" fill="#DFE7EE" class="le" class="lz">Ground voxels</text>
+            <text x="367.5" y="293" text-anchor="middle" font-size="7.5" fill="#7E8C9A" class="lz">Ground voxels</text>
+          </g>
+
+          <!-- main chain -->
+          <g>
+            <rect x="760" y="80" width="120" height="52" rx="8" fill="#232C38" stroke="#2F81F7" stroke-width="1.5"/>
+            <text x="820" y="101" text-anchor="middle" font-size="11" font-weight="700" fill="#DFE7EE" class="lz">静态与动态体素融合</text><text x="820" y="101" text-anchor="middle" font-size="8.5" font-weight="700" fill="#DFE7EE" class="le">Static-dynamic fusion</text>
+            <text x="820" y="115" text-anchor="middle" font-size="7.3" fill="#7E8C9A" class="lz">Static and dynamic fusion</text>
+            <rect x="760" y="258" width="110" height="52" rx="8" fill="#232C38" stroke="#2F81F7" stroke-width="1.5"/>
+            <text x="815" y="279" text-anchor="middle" font-size="11" font-weight="700" fill="#DFE7EE" class="lz">融合地面体素</text><text x="815" y="279" text-anchor="middle" font-size="9" font-weight="700" fill="#DFE7EE" class="le" class="lz">Ground merge</text>
+            <text x="815" y="293" text-anchor="middle" font-size="7.5" fill="#7E8C9A" class="lz">Ground merge</text>
+            <rect x="900" y="258" width="100" height="52" rx="8" fill="#232C38" stroke="#2F81F7" stroke-width="1.5"/>
+            <text x="950" y="279" text-anchor="middle" font-size="11" font-weight="700" fill="#DFE7EE" class="lz">相机射线投射</text><text x="950" y="279" text-anchor="middle" font-size="8.5" font-weight="700" fill="#DFE7EE" class="le" class="lz">Camera ray casting</text>
+            <text x="950" y="293" text-anchor="middle" font-size="7.3" fill="#7E8C9A" class="lz">Camera ray casting</text>
+            <rect x="1024" y="252" width="110" height="58" rx="8" fill="#1F6FEB"/>
+            <text x="1079" y="276" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF" class="lz">2.5D 占用真值</text><text x="1079" y="276" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF" class="le">2.5D Occupancy GT</text>
+            <text x="1079" y="292" text-anchor="middle" font-size="7.8" fill="#B6D4FF" class="lz">2.5D occupancy GT</text>
+          </g>
+
+          <!-- output chips -->
+          <g>
+            <rect x="820" y="348" width="98" height="44" rx="7" fill="#14293E" stroke="#2F81F7" stroke-width="1.3"/>
+            <text x="869" y="367" text-anchor="middle" font-size="10.5" font-weight="700" fill="#79B8FF" class="lz">地面高度</text><text x="869" y="367" text-anchor="middle" font-size="9" font-weight="700" fill="#79B8FF" class="le" class="lz">Ground height</text>
+            <text x="869" y="381" text-anchor="middle" font-size="7.5" fill="#5E8CB8" class="lz">Ground height</text>
+            <rect x="928" y="348" width="98" height="44" rx="7" fill="#14293E" stroke="#2F81F7" stroke-width="1.3"/>
+            <text x="977" y="367" text-anchor="middle" font-size="10.5" font-weight="700" fill="#79B8FF" class="lz">绝对高度</text><text x="977" y="367" text-anchor="middle" font-size="9" font-weight="700" fill="#79B8FF" class="le" class="lz">Absolute height</text>
+            <text x="977" y="381" text-anchor="middle" font-size="7.5" fill="#5E8CB8" class="lz">Absolute height</text>
+            <rect x="1036" y="348" width="98" height="44" rx="7" fill="#14293E" stroke="#2F81F7" stroke-width="1.3"/>
+            <text x="1085" y="367" text-anchor="middle" font-size="10.5" font-weight="700" fill="#79B8FF" class="lz">悬空高度</text><text x="1085" y="367" text-anchor="middle" font-size="8.5" font-weight="700" fill="#79B8FF" class="le" class="lz">Overhead height</text>
+            <text x="1085" y="381" text-anchor="middle" font-size="7.5" fill="#5E8CB8" class="lz">Overhead height</text>
+          </g>
+
+          <!-- edge labels (painted after nodes so they stay readable) -->
+          <g font-size="8" fill="#A6B5C4" style="paint-order:stroke" stroke="#1E2530" stroke-width="3">
+            <text x="742" y="90" text-anchor="middle" font-weight="700" class="lz">状态更新</text><text x="742" y="90" text-anchor="middle" font-weight="700" class="le">State update</text>
+            <text x="742" y="99" text-anchor="middle">State update</text>
+            <text x="733" y="150" font-weight="700" class="lz">状态更新</text><text x="733" y="150" font-weight="700" class="le">State update</text>
+            <text x="733" y="159">State update</text>
+            <text x="828" y="186" font-weight="700" class="lz">状态更新</text><text x="828" y="186" font-weight="700" class="le">State update</text>
+            <text x="828" y="195">State update</text>
+            <text x="592" y="50" font-weight="700" class="lz">体素状态</text><text x="592" y="50" font-weight="700" class="le">Voxel state</text>
+            <text x="592" y="60">Voxel state</text>
+          </g>
+        </svg>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:1px 4px 2px">
+          <div style="font-size:9px;color:#5E6B7A;letter-spacing:1px"><span class="lz">工具 / TOOLS&nbsp;&nbsp;</span><span class="le">TOOLS&nbsp;&nbsp;</span><span style="display:inline-block;font-size:9px;font-weight:700;color:#7CC0FF;background:#122A44;border:1px solid #2B527A;border-radius:4px;padding:1px 6px">Rerun</span> <span style="display:inline-block;font-size:9px;font-weight:700;color:#7CC0FF;background:#122A44;border:1px solid #2B527A;border-radius:4px;padding:1px 6px">DDA Algorithm</span></div>
+          <div class="flow-caption" style="padding:0"><span class="lz">示意图 / SCHEMATIC</span><span class="le">SCHEMATIC</span></div>
+        </div>
+      </div>
+
+      <!-- ============ diagnostics ============ -->
+      <div class="diag-row">
+        <div class="diag">
+          <h4><span class="lz">① 地面拟合误差</span><span class="en lz">Ground fitting error</span><span class="le">Ground fitting error</span></h4>
+          <svg viewBox="0 0 260 84" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <text x="252" y="10" text-anchor="end" font-size="7" fill="#5E6B7A" class="lz">示意图</text><text x="252" y="10" text-anchor="end" font-size="7" fill="#5E6B7A" class="le">Schematic</text>
+            <text x="8" y="24" font-size="7.5" fill="#9AA8B6" class="lz">● 点云</text><text x="8" y="24" font-size="7" fill="#9AA8B6" class="le">● Points</text>
+            <text x="52" y="24" font-size="7.5" fill="#FF8A7A" font-weight="700" class="lz">— 错误地面拟合</text><text x="52" y="24" font-size="7" fill="#FF8A7A" font-weight="700" class="le">— Wrong ground fit</text>
+            <line x1="16" y1="70" x2="246" y2="30" stroke="#FF6B5E" stroke-width="1.8" stroke-dasharray="5 3"/>
+            <g fill="#8FA0B0">
+              <circle cx="20" cy="66" r="1.7"/><circle cx="32" cy="68" r="1.7"/><circle cx="44" cy="69" r="1.7"/>
+              <circle cx="56" cy="70" r="1.7"/><circle cx="68" cy="71" r="1.7"/><circle cx="80" cy="72" r="1.7"/>
+              <circle cx="92" cy="73" r="1.7"/><circle cx="104" cy="74" r="1.7"/><circle cx="116" cy="74" r="1.7"/>
+              <circle cx="128" cy="73" r="1.7"/><circle cx="140" cy="70" r="1.7"/><circle cx="152" cy="65" r="1.7"/>
+              <circle cx="164" cy="59" r="1.7"/><circle cx="176" cy="53" r="1.7"/><circle cx="188" cy="47" r="1.7"/>
+              <circle cx="200" cy="42" r="1.7"/><circle cx="212" cy="38" r="1.7"/><circle cx="224" cy="34" r="1.7"/>
+              <circle cx="236" cy="31" r="1.7"/><circle cx="244" cy="29" r="1.7"/>
+            </g>
+          </svg>
+          <p><span class="lz">地面拟合易受高架隔音墙、护栏、灌木、高架上下坡等环境干扰，产生大斜率、大厚度或悬空高度错误的地面。</span><span class="le">Ground fitting is easily disturbed by noise walls, guardrails, bushes and viaduct slopes, producing surfaces with large slope, excessive thickness or wrong overhang height.</span></p>
+        </div>
+
+        <div class="diag">
+          <h4><span class="lz">② 雨天噪点</span><span class="en lz">Rain-induced noise</span><span class="le">Rain-induced noise</span></h4>
+          <svg viewBox="0 0 260 84" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <text x="252" y="10" text-anchor="end" font-size="7" fill="#5E6B7A" class="lz">示意图</text><text x="252" y="10" text-anchor="end" font-size="7" fill="#5E6B7A" class="le">Schematic</text>
+            <g stroke="#3E5E7E" stroke-width="1.2">
+              <line x1="20" y1="20" x2="14" y2="30"/><line x1="40" y1="18" x2="34" y2="28"/>
+              <line x1="60" y1="21" x2="54" y2="31"/><line x1="80" y1="19" x2="74" y2="29"/>
+              <line x1="100" y1="21" x2="94" y2="31"/><line x1="120" y1="18" x2="114" y2="28"/>
+            </g>
+            <line x1="10" y1="72" x2="250" y2="72" stroke="#6E7F8C" stroke-width="1.3"/>
+            <rect x="94" y="50" width="42" height="22" rx="5" fill="#2E8B62" opacity="0.9"/>
+            <text x="115" y="44" text-anchor="middle" font-size="7" fill="#4DBB8A" font-weight="700" class="lz">移动目标</text><text x="115" y="44" text-anchor="middle" font-size="6.5" fill="#4DBB8A" font-weight="700" class="le">Moving obj</text>
+            <g fill="#FF6B5E">
+              <circle cx="146" cy="56" r="1.6"/><circle cx="156" cy="52" r="1.6"/><circle cx="166" cy="58" r="1.6"/>
+              <circle cx="176" cy="50" r="1.6"/><circle cx="186" cy="60" r="1.6"/><circle cx="196" cy="46" r="1.6"/>
+              <circle cx="206" cy="56" r="1.6"/><circle cx="216" cy="62" r="1.6"/><circle cx="226" cy="52" r="1.6"/>
+              <circle cx="236" cy="58" r="1.6"/><circle cx="152" cy="64" r="1.6"/><circle cx="172" cy="66" r="1.6"/>
+              <circle cx="200" cy="65" r="1.6"/><circle cx="224" cy="42" r="1.6"/>
+            </g>
+            <text x="196" y="36" text-anchor="middle" font-size="7" fill="#FF9A8C" font-weight="700" class="lz">拖尾噪点</text><text x="196" y="36" text-anchor="middle" font-size="6.5" fill="#FF9A8C" font-weight="700" class="le">Trailing noise</text>
+          </svg>
+          <p><span class="lz">雨天数据去噪效果有限，移动目标携带大量拖尾噪声；激光雷达去畸变残留亦会造成动态物体重影，影响相机 ray casting 的可见性判断。</span><span class="le">Rain-data denoising is limited and moving objects carry trailing noise; LiDAR de-skew residuals also cause motion ghosts, degrading camera ray-casting visibility checks.</span></p>
+        </div>
+
+        <div class="diag">
+          <h4><span class="lz">③ 限高场景表达不足</span><span class="en lz">Height-limit scenarios</span><span class="le">Height-limit scenarios</span></h4>
+          <svg viewBox="0 0 260 84" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrB" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#2F81F7"/>
+              </marker>
+            </defs>
+            <text x="252" y="10" text-anchor="end" font-size="7" fill="#5E6B7A" class="lz">示意图</text><text x="252" y="10" text-anchor="end" font-size="7" fill="#5E6B7A" class="le">Schematic</text>
+            <!-- new ROI (raised) -->
+            <line x1="26" y1="8" x2="234" y2="8" stroke="#2F81F7" stroke-width="1.3" stroke-dasharray="5 3"/>
+            <text x="234" y="5" text-anchor="end" font-size="7" fill="#79B8FF" font-weight="700" class="lz">新版 ROI 上界（高度提升）</text><text x="234" y="5" text-anchor="end" font-size="6.5" fill="#79B8FF" font-weight="700" class="le">New ROI ceiling (raised)</text>
+            <!-- gantry -->
+            <rect x="46" y="20" width="168" height="9" rx="2" fill="#55636F"/>
+            <rect x="52" y="29" width="6" height="47" fill="#4A5765"/>
+            <rect x="202" y="29" width="6" height="47" fill="#4A5765"/>
+            <text x="130" y="17" text-anchor="middle" font-size="7" fill="#9AA8B6" class="lz">悬空结构（限高杆）</text><text x="130" y="17" text-anchor="middle" font-size="6.5" fill="#9AA8B6" class="le">Overhang (limit bar)</text>
+            <!-- old ROI (too low) -->
+            <line x1="32" y1="42" x2="228" y2="42" stroke="#D9A83F" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="228" y="39" text-anchor="end" font-size="7" fill="#E3C983" style="paint-order:stroke" stroke="#1E2530" stroke-width="3" class="lz">旧版 ROI 上界</text><text x="228" y="39" text-anchor="end" font-size="6.5" fill="#E3C983" style="paint-order:stroke" stroke="#1E2530" stroke-width="3" class="le">Legacy ROI ceiling</text>
+            <rect x="54" y="42" width="152" height="34" fill="none" stroke="#A8842B" stroke-width="1.1" stroke-dasharray="4 3"/>
+            <!-- clearance arrow -->
+            <line x1="130" y1="33" x2="130" y2="72" stroke="#2F81F7" stroke-width="1.6" marker-start="url(#arrB)" marker-end="url(#arrB)"/>
+            <text x="138" y="54" font-size="7" fill="#79B8FF" font-weight="700" class="lz">可通行净空</text><text x="138" y="54" font-size="7" fill="#79B8FF" font-weight="700" class="le">Clearance</text>
+            <text x="138" y="63" font-size="6.5" fill="#79B8FF" class="lz">（悬空高度）</text><text x="138" y="63" font-size="6.5" fill="#79B8FF" class="le">(overhang height)</text>
+            <!-- ground -->
+            <line x1="10" y1="76" x2="250" y2="76" stroke="#6E7F8C" stroke-width="1.3"/>
+          </svg>
+          <p><span class="lz">旧版 ROI 高度不足，限高场景无法完整表达。新版提升 ROI 上界以覆盖绝大多数限高场景，并新增悬空高度表达：仅当限高杆等悬空物下方为空时生成可行驶区域，其高度即净空——自车车高小于净空方可通行。</span><span class="le">The legacy ROI height was insufficient for height-limit scenes. The new version raises the ROI ceiling and adds overhang-height representation: a drivable region is generated under an overhang (e.g. a height-limit bar) only when the space beneath is empty — its height is the clearance, and the ego vehicle may pass only if lower than it.</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="langbtn" onclick="toggleLang()">EN</div><script>function toggleLang(){var b=document.body;b.classList.toggle('en');document.getElementById('langbtn').textContent=b.classList.contains('en')?'中文':'EN';}</script><style id="en-polish">
+/* EN/CN length-difference polish: EN-only tweaks, zh untouched */
+body.en .title-cn{letter-spacing:0 !important}
+body.en .title-en{letter-spacing:1px !important}
+body.en .card h3{letter-spacing:.5px !important}
+body.en .imglab{line-height:1.35 !important}
+body.en table td,body.en table th{letter-spacing:0 !important}
+body.en .case-chip{letter-spacing:.3px !important}
+body.en .toolchip{letter-spacing:0 !important}
+</style>
+<div style="position:fixed;left:16px;bottom:14px;z-index:99;display:flex;gap:6px"><a href="index.html" title="上一页" style="background:#122A44;border:1px solid #2B527A;color:#7CC0FF;font-weight:700;font-size:12px;border-radius:999px;padding:5px 12px;text-decoration:none;line-height:1;cursor:pointer">&lsaquo;</a><a href="index.html" title="封面 / 目录" style="background:#122A44;border:1px solid #2B527A;color:#7CC0FF;font-weight:700;font-size:12px;border-radius:999px;padding:5px 12px;text-decoration:none;line-height:1;cursor:pointer">&middot;&middot;&middot;</a><a href="p09_data.html" title="下一页" style="background:#122A44;border:1px solid #2B527A;color:#7CC0FF;font-weight:700;font-size:12px;border-radius:999px;padding:5px 12px;text-decoration:none;line-height:1;cursor:pointer">&rsaquo;</a></div>
+</body>
+</html>
